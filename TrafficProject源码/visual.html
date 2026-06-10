@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>10万条交通数据 多图可视化大屏</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body {
+            background: #0b1220;
+            padding: 20px;
+            color: #fff;
+            font-family: "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+        h2 {
+            text-align: center;
+            margin: 10px 0 20px;
+            font-size: 22px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .chart-box {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .chart {
+            width: 100%;
+            height: 350px;
+        }
+    </style>
+</head>
+<body>
+    <h2>基于 HDFS 10 万条交通卡口数据可视化大屏</h2>
+
+    <div class="container">
+        <!-- 左上：柱状图 -->
+        <div class="chart-box">
+            <div id="barChart" class="chart"></div>
+        </div>
+        <!-- 右上：折线图 -->
+        <div class="chart-box">
+            <div id="lineChart" class="chart"></div>
+        </div>
+        <!-- 左下：饼图 -->
+        <div class="chart-box">
+            <div id="pieChart" class="chart"></div>
+        </div>
+        <!-- 右下：仪表盘（总流量） -->
+        <div class="chart-box">
+            <div id="gaugeChart" class="chart"></div>
+        </div>
+    </div>
+
+    <script>
+        // 你的真实数据
+        const xData = ['sensor_1','sensor_2','sensor_3','sensor_4','sensor_5','sensor_6','sensor_7','sensor_8','sensor_9','sensor_10'];
+        const yData = [10060,9940,10048,9927,10112,10015,9939,9842,9992,10125];
+        const total = yData.reduce((a,b)=>a+b, 0);
+
+        // 1. 柱状图
+        const barChart = echarts.init(document.getElementById('barChart'));
+        barChart.setOption({
+            title: { text: '各传感器车流量（柱状图）', left: 'center', textStyle: {color:'#fff'} },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: xData, axisLabel: {color:'#ccc'} },
+            yAxis: { type: 'value', axisLabel: {color:'#ccc'} },
+            series: [{
+                type: 'bar',
+                data: yData,
+                itemStyle: { color: '#42b983' }
+            }]
+        });
+
+        // 2. 折线图
+        const lineChart = echarts.init(document.getElementById('lineChart'));
+        lineChart.setOption({
+            title: { text: '各传感器车流量趋势（折线图）', left: 'center', textStyle: {color:'#fff'} },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: xData, axisLabel: {color:'#ccc'} },
+            yAxis: { type: 'value', axisLabel: {color:'#ccc'} },
+            series: [{
+                type: 'line',
+                data: yData,
+                smooth: true,
+                lineStyle: { width: 3, color: '#ffb74d' },
+                symbol: 'circle',
+                symbolSize: 8
+            }]
+        });
+
+        // 3. 饼图
+        const pieChart = echarts.init(document.getElementById('pieChart'));
+        pieChart.setOption({
+            title: { text: '各传感器流量占比（饼图）', left: 'center', textStyle: {color:'#fff'} },
+            tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+            series: [{
+                type: 'pie',
+                radius: ['40%', '70%'],
+                data: xData.map((name,i)=>({name, value: yData[i]}))
+            }]
+        });
+
+        // 4. 仪表盘（总流量）
+        const gaugeChart = echarts.init(document.getElementById('gaugeChart'));
+        gaugeChart.setOption({
+            title: { text: '10万条数据 总车流量', left: 'center', textStyle: {color:'#fff'} },
+            tooltip: { formatter: '{value} 辆' },
+            series: [{
+                type: 'gauge',
+                detail: { formatter: '{value}' },
+                data: [{ value: total, name: '总流量' }]
+            }]
+        });
+
+        // 窗口自适应
+        window.addEventListener('resize', () => {
+            barChart.resize();
+            lineChart.resize();
+            pieChart.resize();
+            gaugeChart.resize();
+        });
+    </script>
+</body>
+</html>
